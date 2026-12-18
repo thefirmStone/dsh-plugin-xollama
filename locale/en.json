@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "title": "xOllama local inference",
+    "description": "A settings page for the local xOllama (Ollama community) server."
+  },
+  "card": {
+    "title": "xOllama",
+    "subtitle": "Local Ollama community inference, registered as a model provider.",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "error": "Cannot reach xOllama"
+  },
+  "status": {
+    "title": "Server",
+    "state": "State",
+    "version": "Version",
+    "reachable": "Reachable",
+    "unreachable": "Not reachable",
+    "models": "Models served",
+    "loaded": "Loaded in memory"
+  },
+  "model": {
+    "title": "Models",
+    "subtitle": "What this xOllama server can serve, from /api/tags.",
+    "name": "Model",
+    "size": "Size",
+    "context": "Context",
+    "caps": "Capabilities",
+    "loaded": "Loaded now",
+    "params": "Parameter size",
+    "quant": "Quantization",
+    "empty": "No models are configured."
+  },
+  "hardware": {
+    "title": "Devices",
+    "subtitle": "The GPUs xOllama can use, from its own device probe.",
+    "backend": "Backend",
+    "name": "Device",
+    "free": "Free",
+    "total": "Total",
+    "engine": "Engine",
+    "empty": "xOllama reports no devices."
+  },
+  "footer": {
+    "note": "This page reads the local xOllama server; it never starts or stops it."
+  }
+}

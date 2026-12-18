@@ -1,0 +1,66 @@
+{
+  "name": "dsh-plugin-xollama",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Register the local xOllama (Ollama community) inference server as a DSH model provider: detect this machine's GPU, list the models it serves with live context, and stream chat through the native Ollama protocol",
+  "license": "MIT",
+  "author": "Stone (https://github.com/thefirmStone)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thefirmStone/dsh-plugin-xollama.git"
+  },
+  "homepage": "https://github.com/thefirmStone/dsh-plugin-xollama#readme",
+  "bugs": {
+    "url": "https://github.com/thefirmStone/dsh-plugin-xollama/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "deepseek-harness",
+    "xollama",
+    "ollama",
+    "local-inference",
+    "llm-provider"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./provider": "./provider.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "provider.js",
+    "config.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    },
+    "manifestVersion": 1
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0"
+  },
+  "scripts": {
+    "test": "node tests/check-xollama.mjs"
+  }
+}

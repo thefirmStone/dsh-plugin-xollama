@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "title": "xOllama 本地推理",
+    "description": "本机 xOllama（Ollama 社区版）服务设置页。"
+  },
+  "card": {
+    "title": "xOllama",
+    "subtitle": "本机 Ollama 社区版推理，已注册为模型提供商。",
+    "refresh": "刷新",
+    "refreshing": "刷新中…",
+    "error": "无法连接 xOllama"
+  },
+  "status": {
+    "title": "服务",
+    "state": "状态",
+    "version": "版本",
+    "reachable": "在线",
+    "unreachable": "不可达",
+    "models": "已提供模型",
+    "loaded": "已加载"
+  },
+  "model": {
+    "title": "模型",
+    "subtitle": "本机 xOllama 可提供的模型，来自 /api/tags。",
+    "name": "模型",
+    "size": "体积",
+    "context": "上下文",
+    "caps": "能力",
+    "loaded": "当前已加载",
+    "params": "参数规模",
+    "quant": "量化",
+    "empty": "尚未配置任何模型。"
+  },
+  "hardware": {
+    "title": "设备",
+    "subtitle": "xOllama 可使用的显卡，来自它自身的设备探测。",
+    "backend": "后端",
+    "name": "设备",
+    "free": "空闲",
+    "total": "总量",
+    "engine": "引擎",
+    "empty": "xOllama 未报告任何设备。"
+  },
+  "footer": {
+    "note": "本页只读取本机 xOllama 服务，不会启动或停止它。"
+  }
+}
