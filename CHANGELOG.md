@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 — 2026-12-20
+
+### Fixed
+
+- A stream aborted mid-read (request timeout or caller's AbortController) no
+  longer lets `AbortError` escape `stream()` as a fatal failure; it becomes a
+  terminal `finish` chunk (`aborted`/`ABORTED` for a caller cancel,
+  `error`/`TIMEOUT` for our timeout, `error`/`STREAM_ERROR` otherwise).
+- `readStream()` no longer falls through to a `stop` finish when the signal is
+  already aborted; it yields `aborted`/`ABORTED`.
+
 ## 0.1.0 — 2026-12-18
 
 ### Added

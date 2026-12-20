@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-xollama",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Register the local xOllama (Ollama community) inference server as a DSH model provider: detect this machine's GPU, list the models it serves with live context, and stream chat through the native Ollama protocol",
   "license": "MIT",

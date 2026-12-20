@@ -229,7 +229,13 @@ async function* readStream(body, signal) {
   for await (const value of body) {
     buf += decoder.decode(value, { stream: true })
     yield* drain()
-    if (signal?.aborted) break
+    if (signal?.aborted) {
+      yield {
+        type: CHUNK.FINISH,
+        reason: { kind: 'aborted', failure: { code: 'ABORTED', message: 'the request was cancelled' } },
+      }
+      return
+    }
   }
   buf += decoder.decode()
   yield* drain()
@@ -447,6 +453,37 @@ export class XollamaAdapter {
 
     try {
       yield* readStream(res.body, controller.signal)
+    } catch (err) {
+      /* The reader rejects with AbortError when the timeout timer (or the
+       * caller's signal) aborts the fetch mid-read. Escaping the generator
+       * would surface as a fatal failure in the host, so it becomes a
+       * terminal finish chunk like the pre-stream failures. */
+      const aborted = err?.name === 'AbortError' || controller.signal.aborted
+      const callerAborted = options.signal?.aborted === true
+      const ms = this.requestTimeoutMs || 600000
+      yield {
+        type: CHUNK.FINISH,
+        reason: aborted && callerAborted
+          ? {
+              kind: 'aborted',
+              failure: { code: 'ABORTED', message: 'the request was cancelled' },
+            }
+          : aborted
+            ? {
+                kind: 'error',
+                failure: {
+                  code: 'TIMEOUT',
+                  message: `xOllama did not finish within ${Math.round(ms / 1000)}s`,
+                },
+              }
+            : {
+                kind: 'error',
+                failure: {
+                  code: 'STREAM_ERROR',
+                  message: `xOllama stream failed: ${err?.message || String(err)}`,
+                },
+              },
+      }
     } finally {
       clearTimeout(timer)
       options.signal?.removeEventListener?.('abort', onAbort)

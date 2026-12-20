@@ -135,6 +135,27 @@ ok(deltas.map((c) => c.argumentsDelta).join('') === '{"city":"x"}',
 ok(toolChunks.some((c) => c.type === 'finish' && c.reason.kind === 'tool-calls'),
   'finish_reason tool_calls maps to tool-calls')
 
+/* --- timeout abort must not throw out of stream() ------------------------- */
+{
+  const enc = new TextEncoder()
+  const short = new XollamaAdapter({ endpoint: 'http://127.0.0.1:1', requestTimeoutMs: 40, defaultModel: 'm' })
+  globalThis.fetch = async (url, init) => new Response(new ReadableStream({
+    start(c) {
+      c.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: 'hi' } }] }) + '\n\n'))
+      init.signal.addEventListener('abort', () => c.error(new DOMException('This operation was aborted', 'AbortError')))
+    },
+  }), { status: 200 })
+  const abortChunks = []
+  let abortThrew = null
+  try {
+    for await (const c of short.stream({ model: 'm', messages: [{ role: 'user', content: 'hi' }] })) abortChunks.push(c)
+  } catch (err) { abortThrew = err } finally { globalThis.fetch = realFetch }
+  const fins = abortChunks.filter((c) => c.type === 'finish')
+  ok(abortThrew === null, 'a timed-out stream does not throw out of stream()')
+  ok(fins.length === 1 && fins[0].reason.kind === 'error' && fins[0].reason.failure.code === 'TIMEOUT',
+    `the timeout ends with one error/TIMEOUT finish chunk (got: ${JSON.stringify(fins[0]?.reason)})`)
+}
+
 console.log(failures === 0
   ? '\ncheck-xollama: PASS — adapter, config, dictionaries and tools are wired'
   : `\ncheck-xollama: FAIL (${failures})`)
