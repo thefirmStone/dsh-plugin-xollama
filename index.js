@@ -160,6 +160,7 @@ export async function apply(ctx, rawConfig) {
   const pluginState = {
     version: readVersion(),
     provider: { id: XOLLAMA_PROVIDER_ID, registered: false, listed: false, error: null },
+    routes: { snapshot: false },
   }
   const disposers = []
   ctx.effect(() => {
@@ -188,6 +189,7 @@ export async function apply(ctx, rawConfig) {
         `plugin     dsh-plugin-xollama v${pluginState.version}`,
         `provider   ${p.id} — adapter ${p.registered ? 'registered' : 'NOT registered'}, ` +
         `directory ${p.listed ? 'listed' : 'NOT listed'}`,
+        `route      /plugin-xollama/snapshot — ${pluginState.routes.snapshot ? 'registered' : 'NOT registered'}`,
         ...(p.error ? [`  error: ${p.error}`] : []),
       ].join('\n')
     },
@@ -279,22 +281,29 @@ export async function apply(ctx, rawConfig) {
   /* ---- settings page routes ---- */
   if (typeof ctx.inject === 'function') {
     ctx.inject(['webServer'], (child) => {
-      const server = typeof child.register === 'function' ? child : null
-      if (!server) return
-      child.effect(() => server.register({
-        path: '/plugin-xollama/snapshot',
-        kind: 'exact',
-        async handler(req, res) {
-          if (req.method !== 'GET' && req.method !== 'HEAD') {
-            res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' })
-            res.end(JSON.stringify({ error: 'GET only' }))
-            return
-          }
-          const report = await statusReport(cfg, undefined)
-          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
-          res.end(JSON.stringify(report))
-        },
-      }), 'xollama: snapshot route')
+      const server = child.webServer
+      if (!server || typeof server.register !== 'function') return
+      child.effect(() => {
+        const dispose = server.register({
+          path: '/plugin-xollama/snapshot',
+          kind: 'exact',
+          async handler(req, res) {
+            if (req.method !== 'GET' && req.method !== 'HEAD') {
+              res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' })
+              res.end(JSON.stringify({ error: 'GET only' }))
+              return
+            }
+            const report = await statusReport(cfg, undefined)
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+            res.end(JSON.stringify(report))
+          },
+        })
+        pluginState.routes.snapshot = true
+        return () => {
+          pluginState.routes.snapshot = false
+          try { dispose?.() } catch { /* ignore */ }
+        }
+      }, 'xollama: snapshot route')
     })
   }
 

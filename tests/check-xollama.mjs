@@ -75,6 +75,8 @@ for (const tool of ['xollama_status', 'xollama_models', 'xollama_hardware', 'xol
   ok(index.includes(`name: '${tool}'`), `tool ${tool} is registered`)
 }
 ok(index.includes("path: '/plugin-xollama/snapshot'"), 'the settings snapshot route is registered')
+ok(index.includes('const server = child.webServer'), 'the route uses the injected webServer service (not a bare child.register)')
+ok(index.includes("pluginState.routes.snapshot = true"), 'the snapshot route registration state is tracked for status')
 ok(index.includes("registerAdapter(providers, adapter)"), 'the llm adapter is registered')
 ok(index.includes('registerConfigurableProviders'), 'the provider directory entry is registered')
 ok(client.includes("id: 'xollama'"), 'the settings section is registered with id xollama')
