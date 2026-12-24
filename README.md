@@ -38,7 +38,7 @@ Link the folder into your DSH profile (it is a bundle: it carries a
 
 ```sh
 # from your DSH profile directory
-pnpm add link:E:/AISpace/xollama/dsh-plugin-xollama
+pnpm add link:/path/to/dsh-plugin-xollama
 # then add "dsh-plugin-xollama" to dsh.profile.bundles in package.json
 ```
 

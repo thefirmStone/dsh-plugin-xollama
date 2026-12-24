@@ -25,7 +25,7 @@ xOllama 是这台机器上已经在运行的服务（桌面版启动 `xollama se
 
 ```sh
 # 在 DSH profile 目录下
-pnpm add link:E:/AISpace/xollama/dsh-plugin-xollama
+pnpm add link:/path/to/dsh-plugin-xollama
 # 再把 "dsh-plugin-xollama" 加进 package.json 的 dsh.profile.bundles
 ```
 
